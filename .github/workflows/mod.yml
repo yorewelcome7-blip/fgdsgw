@@ -1,0 +1,22 @@
+name: Build mod
+on: workflow_dispatch
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { mc: "1.21.4", api: "0.119.4+1.21.4" }
+          - { mc: "1.21.11", api: "0.141.7+1.21.11" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: "25" }
+      - run: unzip -q schoolvisuals-mod.zip -d mod
+      - run: bash gradlew build -Pminecraft_version=${{ matrix.mc }} -Pfabric_api_version=${{ matrix.api }}
+        working-directory: mod
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SchoolVisuals-${{ matrix.mc }}
+          path: mod/build/libs/*.jar
